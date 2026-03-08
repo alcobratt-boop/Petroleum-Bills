@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الفواتير</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            background-color: #f4f7fc;
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #2d3e50;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .button-group {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .button-group button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .button-group button:hover {
+            background-color: #0056b3;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            font-size: 18px;
+        }
+        .form-group input {
+            padding: 8px;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 5px;
+        }
+        .section {
+            display: none;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        table {
+            width: 100%;
+            margin-top: 30px;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .total {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #777;
+        }
+        footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .delivery-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>إدارة الفواتير</h1>
+
+    <div class="container">
+        <div style="text-align:center; margin-bottom: 20px;">
+            <strong>من تطوير راشد المعمري لتواصل 97744772</strong>
+        </div>
+
+        <div class="button-group">
+            <button onclick="showSection('personalTrip')">تعبئة بترول للمشاوير الخاصة</button>
+            <button onclick="showSection('deliveryWork')">تعبئة البترول وقت العمل كمندوب توصيل</button>
+        </div>
+
+        <!-- قسم تعبئة بترول للمشاوير الخاصة -->
+        <div id="personalTrip-section" class="section">
+            <h3>تتبع مصروفات البترول للمشاوير الخاصة</h3>
+
+            <div class="form-group">
+                <label for="amount">المبلغ المدفوع (ريال عماني)</label>
+                <input type="number" id="amount" placeholder="أدخل المبلغ المدفوع" />
+            </div>
+
+            <button onclick="addExpense('personalTrip')">إضافة مصروفات البترول</button>
+
+            <div class="total" id="total-spent">إجمالي المصروفات: 0.00 ريال عماني</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ والوقت</th>
+                        <th>المبلغ المدفوع (ريال عماني)</th>
+                        <th>التعديل / الحذف</th>
+                    </tr>
+                </thead>
+                <tbody id="expense-table-body">
+                    <!-- سجلات مصروفات البترول ستظهر هنا -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- قسم تعبئة البترول وقت العمل كمندوب توصيل -->
+        <div id="deliveryWork-section" class="section delivery-section">
+            <h3>إدارة طلبات المندوب وقت العمل</h3>
+
+            <div class="form-group">
+                <label for="delivery-amount">المبلغ المدفوع (ريال عماني)</label>
+                <input type="number" id="delivery-amount" placeholder="أدخل المبلغ المدفوع" />
+            </div>
+
+            <button onclick="addDelivery()">إضافة طلب</button>
+
+            <div class="total" id="total-delivery">إجمالي الطلبات: 0.00 ريال عماني</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ والوقت</th>
+                        <th>المبلغ المدفوع (ريال عماني)</th>
+                        <th>التعديل / الحذف</th>
+                    </tr>
+                </thead>
+                <tbody id="delivery-table-body">
+                    <!-- سجلات طلبات المندوب ستظهر هنا -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>من تطوير راشد المعمري لتواصل 97744772</strong></p>
+    </footer>
+
+    <script>
+        let personalTripExpenses = [];
+        let deliveryOrders = [];
+
+        function showSection(section) {
+            if (section === 'personalTrip') {
+                document.getElementById('personalTrip-section').style.display = 'block';
+                document.getElementById('deliveryWork-section').style.display = 'none';
+            } else {
+                document.getElementById('personalTrip-section').style.display = 'none';
+                document.getElementById('deliveryWork-section').style.display = 'block';
+            }
+        }
+
+        // إضافة مصروفات البترول للمشاوير الخاصة
+        function addExpense(section) {
+            const amount = parseFloat(document.getElementById("amount").value);
+
+            if (isNaN(amount) || amount <= 0) {
+                alert("يرجى إدخال قيمة المبلغ المدفوع بشكل صحيح.");
+                return;
+            }
+
+            const dateTime = new Date().toLocaleString();  // تاريخ ووقت الفاتورة
+
+            const expense = {
+                dateTime,
+                amount
+            };
+
+            if (section === 'personalTrip') {
+                personalTripExpenses.push(expense);
+                localStorage.setItem('personalTripExpenses', JSON.stringify(personalTripExpenses));
+                updateExpenseTable('personalTrip');
+            }
+
+            updateTotalSpent('personalTrip');
+        }
+
+        function updateExpenseTable(section) {
+            let expenses = section === 'personalTrip' ? personalTripExpenses : deliveryOrders;
+            const tableBody = document.getElementById("expense-table-body");
+            const totalSpentContainer = document.getElementById("total-spent");
+
+            tableBody.innerHTML = "";
+
+            let totalSpent = 0;
+            expenses.forEach((expense, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${expense.dateTime}</td>
+                    <td>${expense.amount.toFixed(2)}</td>
+                    <td>
+                        <button onclick="editExpense(${index}, '${section}')">تعديل</button>
+                        <button onclick="deleteExpense(${index}, '${section}')">حذف</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+                totalSpent += expense.amount;
+            });
+
+            totalSpentContainer.innerText = `إجمالي المصروفات: ${totalSpent.toFixed(2)} ريال عماني`;
+        }
+
+        function updateTotalSpent(section) {
+            const expenses = section === 'personalTrip' ? personalTripExpenses : deliveryOrders;
+            const totalSpent = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+            document.getElementById("total-spent").innerText = `إجمالي المصروفات: ${totalSpent.toFixed(2)} ريال عماني`;
+        }
+
+        function editExpense(index, section) {
+            const expenses = section === 'personalTrip' ? personalTripExpenses : deliveryOrders;
+            const expense = expenses[index];
+
+            document.getElementById("amount").value = expense.amount;
+
+            expenses.splice(index, 1);
+            localStorage.setItem(section === 'personalTrip' ? 'personalTripExpenses' : 'deliveryOrders', JSON.stringify(expenses));
+
+            updateExpenseTable(section);
+            updateTotalSpent(section);
+        }
+
+        function deleteExpense(index, section) {
+            const expenses = section === 'personalTrip' ? personalTripExpenses : deliveryOrders;
+            expenses.splice(index, 1);
+
+            localStorage.setItem(section === 'personalTrip' ? 'personalTripExpenses' : 'deliveryOrders', JSON.stringify(expenses));
+
+            updateExpenseTable(section);
+            updateTotalSpent(section);
+        }
+
+        window.onload = function() {
+            const savedPersonalTripExpenses = localStorage.getItem('personalTripExpenses');
+            if (savedPersonalTripExpenses) {
+                personalTripExpenses = JSON.parse(savedPersonalTripExpenses);
+                updateExpenseTable('personalTrip');
+            }
+
+            const savedDeliveryOrders = localStorage.getItem('deliveryOrders');
+            if (savedDeliveryOrders) {
+                deliveryOrders = JSON.parse(savedDeliveryOrders);
+                updateExpenseTable('deliveryWork');
+            }
+        };
+    </script>
+
+</body>
+</html>
